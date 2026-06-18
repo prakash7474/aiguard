@@ -109,36 +109,55 @@ class HybridFileMonitor:
         self.observer = None
         self.interceptor = None
         self.is_monitoring = False
+        self._watchdog_reads = []
+        self._watchdog_writes = []
+        self._watchdog_creates = []
+        self._watchdog_deletes = []
         self.stats = {'read_count': 0, 'write_count': 0, 'delete_count': 0, 'total_files': 0}
+
+    def _update_stats(self, event_type, filepath):
+        """Update watchdog event counters"""
+        if event_type == "READ":
+            self._watchdog_reads.append(filepath)
+        elif event_type == "WRITE":
+            self._watchdog_writes.append(filepath)
+        elif event_type == "CREATE":
+            self._watchdog_creates.append(filepath)
+        elif event_type == "DELETE":
+            self._watchdog_deletes.append(filepath)
 
     def start(self, project_path=".", callback=None):
         """Start hybrid monitoring"""
 
+        def _combined_callback(event_type, filepath):
+            self._update_stats(event_type, filepath)
+            if callback:
+                callback(event_type, filepath)
+
         # Start the open() interceptor (catches reads)
-        self.interceptor = FileAccessInterceptor(callback)
+        self.interceptor = FileAccessInterceptor(_combined_callback)
         self.interceptor.start()
 
         # Start watchdog for write/delete events
         self.observer = Observer()
 
+        _update_stats = self._update_stats
+
         class _WriteHandler(FileSystemEventHandler):
             def on_modified(self, event):
                 if not event.is_directory:
                     console.print(f"[red][WRITE][/red] {event.src_path}")
-                    if callback:
-                        callback("WRITE", event.src_path)
+                    _update_stats("WRITE", event.src_path)
 
             def on_created(self, event):
                 if not event.is_directory:
                     console.print(f"[green][CREATE][/green] {event.src_path}")
-                    if callback:
-                        callback("CREATE", event.src_path)
+                    _update_stats("CREATE", event.src_path)
 
             def on_deleted(self, event):
                 if not event.is_directory:
                     console.print(f"[bold red][DELETE][/bold red] {event.src_path}")
-                    if callback:
-                        callback("DELETE", event.src_path)
+                    _update_stats("DELETE", event.src_path)
 
         self.observer.schedule(_WriteHandler(), project_path, recursive=True)
         self.observer.start()
@@ -166,12 +185,34 @@ class HybridFileMonitor:
             self.interceptor.stop()
 
         self.is_monitoring = False
-        self.stats = self.interceptor.get_stats() if self.interceptor else self.stats
+        self.stats = self.get_stats()
+
+        console.print(
+            Panel(
+                f"[bold]Hybrid Monitor Summary[/bold]\n\n"
+                f"[yellow]Reads:[/yellow] {self.stats['read_count']}\n"
+                f"[red]Writes:[/red] {self.stats['write_count']}\n"
+                f"[green]Creates:[/green] {len(self._watchdog_creates)}\n"
+                f"[bold red]Deletes:[/bold red] {self.stats['delete_count']}\n"
+                f"[cyan]Total:[/cyan] {self.stats['total_files']}",
+                title="Final Summary",
+                border_style="cyan"
+            )
+        )
 
     def get_stats(self):
-        if self.interceptor:
-            return self.interceptor.get_stats()
-        return self.stats
+        ic = self.interceptor.get_stats() if self.interceptor else {}
+        return {
+            'read_count': ic.get('read_count', 0) + len(self._watchdog_reads),
+            'write_count': ic.get('write_count', 0) + len(self._watchdog_writes),
+            'delete_count': ic.get('delete_count', 0) + len(self._watchdog_deletes),
+            'total_files': (
+                ic.get('read_count', 0) + len(self._watchdog_reads) +
+                ic.get('write_count', 0) + len(self._watchdog_writes) +
+                ic.get('delete_count', 0) + len(self._watchdog_deletes) +
+                len(self._watchdog_creates)
+            )
+        }
 
     def was_file_read(self, filepath):
         if self.interceptor:

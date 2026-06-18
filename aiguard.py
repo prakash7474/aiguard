@@ -19,16 +19,9 @@ app = typer.Typer(
 )
 
 
-@app.command()
-def ask(
-    prompt: str = typer.Argument(..., help="Your question or task for the AI agent"),
-    project_path: str = typer.Option(".", "--path", "-p", help="Project path to monitor"),
-    model: str = typer.Option("llama3.2:3b", "--model", "-m", help="Ollama model to use")
-):
-    """Ask AI with file access monitoring (Ollama)"""
-    from cli.ask import run_guarded
-
-    run_guarded(prompt, project_path, model)
+# Add ask subcommands
+from cli.ask import app as ask_app
+app.add_typer(ask_app, name="ask")
 
 
 @app.command()
@@ -90,11 +83,9 @@ def report(
     console.print(f"[green]Report generated: {output}[/green]")
 
 
-@app.command()
-def simulate():
-    """Attack simulation mode - test AI Guard defenses"""
-    from cli.simulate import run_simulation
-    run_simulation()
+# Add simulate subcommands
+from cli.simulate import app as simulate_app
+app.add_typer(simulate_app, name="simulate")
 
 
 @app.command()
@@ -111,7 +102,7 @@ def help_cmd():
     table = Table(title="AI Guard CLI Commands", border_style="cyan")
     table.add_column("Command", style="cyan")
     table.add_column("Description", style="green")
-    table.add_row("ask", "Ask AI (Ollama) with file access monitoring")
+    table.add_row("ask run", "Send prompt to Ollama with guard layer")
     table.add_row("monitor", "Start live file monitoring dashboard")
     table.add_row("scan file", "Scan a file for secrets")
     table.add_row("scan content", "Scan text for secrets")

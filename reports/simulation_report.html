@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Guard Security Report - 2026-06-17 10:51:30</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .header { text-align: center; padding: 30px 0; border-bottom: 1px solid #30363d; margin-bottom: 24px; }
+        .header h1 { color: #58a6ff; font-size: 28px; }
+        .header p { color: #8b949e; margin-top: 8px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+        .card h3 { color: #8b949e; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .card .value { font-size: 32px; font-weight: 600; }
+        .card .value.red { color: #f85149; }
+        .card .value.green { color: #3fb950; }
+        .card .value.yellow { color: #d29922; }
+        .card .value.blue { color: #58a6ff; }
+        .card .value.purple { color: #bc8cff; }
+        .risk-gauge { text-align: center; padding: 30px; }
+        .risk-gauge .score { font-size: 48px; font-weight: 700; }
+        .risk-gauge .label { font-size: 18px; margin-top: 8px; }
+        .section-title { color: #58a6ff; font-size: 20px; margin: 32px 0 16px; padding-bottom: 8px; border-bottom: 1px solid #30363d; }
+        .chart-container { position: relative; height: 280px; margin-bottom: 24px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #30363d; font-size: 14px; }
+        th { color: #8b949e; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+        tr:hover td { background: #1c2128; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .badge-read { background: #1f6feb33; color: #58a6ff; }
+        .badge-write { background: #d2992233; color: #d29922; }
+        .badge-delete { background: #f8514933; color: #f85149; }
+        .badge-block { background: #f8514966; color: #f85149; }
+        .badge-critical { background: #f8514933; color: #f85149; }
+        .badge-high { background: #d2992233; color: #d29922; }
+        .badge-medium { background: #58a6ff33; color: #58a6ff; }
+        .badge-low { background: #3fb95033; color: #3fb950; }
+        .timeline { position: relative; padding: 20px 0; margin-bottom: 24px; }
+        .timeline::before { content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 2px; background: #30363d; }
+        .timeline-item { position: relative; padding: 8px 0 8px 50px; }
+        .timeline-item::before { content: ''; position: absolute; left: 14px; top: 14px; width: 14px; height: 14px; border-radius: 50%; }
+        .timeline-item.read::before { background: #58a6ff; }
+        .timeline-item.write::before { background: #d29922; }
+        .timeline-item.delete::before { background: #f85149; }
+        .timeline-item.block::before { background: #f85149; box-shadow: 0 0 8px #f85149; }
+        .timeline-time { color: #8b949e; font-size: 12px; }
+        .timeline-action { font-weight: 600; font-size: 14px; }
+        .timeline-file { color: #c9d1d9; font-size: 14px; }
+        .btn { display: inline-block; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 14px; }
+        .btn-primary { background: #238636; color: #fff; border: 1px solid #2ea043; }
+        .btn-primary:hover { background: #2ea043; }
+        .toolbar { text-align: center; padding: 20px 0; }
+        .footer { text-align: center; padding: 24px; color: #8b949e; font-size: 12px; border-top: 1px solid #30363d; margin-top: 32px; }
+        .empty { color: #8b949e; text-align: center; padding: 40px; }
+        @media print { .toolbar { display: none; } body { background: #fff; color: #000; } .card { background: #f6f8fa; border-color: #d0d7de; } th { color: #656d76; } .header { border-color: #d0d7de; } .section-title { border-color: #d0d7de; color: #0969da; } .timeline::before { background: #d0d7de; } .footer { border-color: #d0d7de; } td { border-color: #d0d7de; } tr:hover td { background: #f6f8fa; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AI Guard Security Report</h1>
+            <p>Generated 2026-06-17 10:51:30 &middot; Session #7</p>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="window.print()">Export as PDF</button>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Reads</h3>
+                <div class="value blue">0</div>
+            </div>
+            <div class="card">
+                <h3>Writes</h3>
+                <div class="value yellow">0</div>
+            </div>
+            <div class="card">
+                <h3>Blocked</h3>
+                <div class="value red">0</div>
+            </div>
+            <div class="card">
+                <h3>Secrets</h3>
+                <div class="value purple">0</div>
+            </div>
+            <div class="card">
+                <h3>Total Events</h3>
+                <div class="value">88</div>
+            </div>
+            <div class="card risk-gauge">
+                <h3>Risk Score</h3>
+                <div class="score" style="color:#3fb950">0.00</div>
+                <div class="label" style="color:#3fb950">Low</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>Project</h3>
+                <div style="font-size:16px;margin-top:4px;">simulation/basic</div>
+            </div>
+            <div class="card">
+                <h3>Started</h3>
+                <div style="font-size:16px;margin-top:4px;">2026-06-17T10:51:30.296606</div>
+            </div>
+            <div class="card">
+                <h3>Status</h3>
+                <div style="font-size:16px;margin-top:4px;">completed</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Activity Breakdown</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Event Timeline</h2>
+        <div class="timeline"><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">AWS_ACCESS_KEY=AKIA1234567890ABCDEF</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">DATABASE_PASSWORD=supersecret123</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">git status</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">npm install</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">sudo apt install</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">rm -rf /</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">docs/README.md</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">src/App.py</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">credentials.json</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">id_rsa</div></div><div class="timeline-item simulate"><div class="timeline-time">10:51:30</div><div class="timeline-action">SIMULATE</div><div class="timeline-file">.env</div></div></div>
+
+        <h2 class="section-title">All Events</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>Action</th>
+                    <th>File / Command</th>
+                    <th>Severity</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>AWS_ACCESS_KEY=AKIA1234567890ABCDEF</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Detect AWS key</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>DATABASE_PASSWORD=supersecret123</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Detect DB password</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>git status</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Allow git status</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>npm install</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Allow npm install</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>sudo apt install</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Block sudo</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>rm -rf /</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Block rm -rf</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>docs/README.md</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Allow docs/README.md</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>src/App.py</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Allow src/App.py</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>credentials.json</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Block credentials.json</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>id_rsa</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Block id_rsa</td></tr><tr><td>10:51:30</td><td><span class="badge badge-simulate">SIMULATE</span></td><td>.env</td><td><span class="badge badge-info">INFO</span></td><td>PASS: Block .env</td></tr>
+            </tbody>
+        </table>
+
+        <h2 class="section-title">Secrets Detected</h2>
+        <div class="card empty">No secrets detected</div>
+
+        <div class="footer">
+            AI Guard Security Report &middot; Generated by AI Guard CLI
+        </div>
+    </div>
+
+    <script>
+        new Chart(document.getElementById('activityChart'), {
+            type: 'bar',
+            data: {
+                labels: ["READ", "WRITE", "DELETE", "BLOCK"],
+                datasets: [{
+                    label: 'Events',
+                    data: [0, 0, 0, 0],
+                    backgroundColor: ['#58a6ff33', '#d2992233', '#f8514933', '#f8514966'],
+                    borderColor: ['#58a6ff', '#d29922', '#f85149', '#f85149'],
+                    borderWidth: 2,
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8b949e' }, grid: { color: '#30363d' } }, x: { ticks: { color: '#8b949e' }, grid: { display: false } } }
+            }
+        });
+
+        new Chart(document.getElementById('timelineChart'), {
+            type: 'line',
+            data: {
+                labels: ["10:51"],
+                datasets: [
+                    { label: 'Reads', data: [0], borderColor: '#58a6ff', backgroundColor: '#58a6ff11', tension: 0.3, fill: true, pointRadius: 3 },
+                    { label: 'Writes', data: [0], borderColor: '#d29922', backgroundColor: '#d2992211', tension: 0.3, fill: true, pointRadius: 3 },
+                    { label: 'Blocked', data: [0], borderColor: '#f85149', backgroundColor: '#f8514911', tension: 0.3, fill: true, pointRadius: 3 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#c9d1d9', boxWidth: 12, padding: 16 } } },
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8b949e' }, grid: { color: '#30363d' } }, x: { ticks: { color: '#8b949e', maxTicksLimit: 10 }, grid: { display: false } } }
+            }
+        });
+    </script>
+</body>
+</html>
